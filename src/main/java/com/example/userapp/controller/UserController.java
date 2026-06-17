@@ -14,9 +14,6 @@ public class UserController {
     @Autowired
     private UserService userService;
 
-    // ─────────────────────────────────────────────
-    // LOGIN
-    // ─────────────────────────────────────────────
 
     // Show the login page
     @GetMapping("/")
