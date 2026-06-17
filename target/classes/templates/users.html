@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registered Users – UserApp</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            padding: 40px 20px;
+            color: #ffffff;
+        }
+
+        /* ── Header ── */
+        .header {
+            max-width: 1000px;
+            margin: 0 auto 32px auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: rgba(255,255,255,0.5);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-outline {
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: background 0.2s;
+        }
+
+        .btn-outline:hover {
+            background: rgba(255,255,255,0.14);
+        }
+
+        /* ── Stats Badge ── */
+        .stats {
+            max-width: 1000px;
+            margin: 0 auto 24px auto;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(124, 111, 255, 0.2);
+            border: 1px solid rgba(124, 111, 255, 0.4);
+            color: #a89aff;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* ── Table Container ── */
+        .table-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+        }
+
+        /* ── Table ── */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: rgba(124, 111, 255, 0.2);
+        }
+
+        thead th {
+            padding: 16px 20px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #a89aff;
+        }
+
+        tbody tr {
+            border-top: 1px solid rgba(255,255,255,0.06);
+            transition: background 0.15s;
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        tbody td {
+            padding: 16px 20px;
+            font-size: 14px;
+            color: rgba(255,255,255,0.85);
+        }
+
+        /* ID column */
+        .td-id {
+            font-weight: 700;
+            color: #7c6fff;
+        }
+
+        /* Email column */
+        .td-email {
+            color: rgba(255,255,255,0.55);
+            font-size: 13px;
+        }
+
+        /* ── Empty State ── */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: rgba(255,255,255,0.35);
+        }
+
+        .empty-state .icon {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .empty-state p {
+            font-size: 15px;
+        }
+
+        /* ── Search box ── */
+        .search-bar {
+            max-width: 1000px;
+            margin: 0 auto 16px auto;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 12px 18px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-bar input::placeholder {
+            color: rgba(255,255,255,0.3);
+        }
+
+        .search-bar input:focus {
+            border-color: #7c6fff;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+    <div>
+        <h1>📋 Registered Users</h1>
+        <p>All accounts created in the system</p>
+    </div>
+    <div class="header-buttons">
+        <a href="/signup" class="btn-outline">+ New Signup</a>
+        <a href="/" class="btn-outline">← Logout</a>
+    </div>
+</div>
+
+<!-- Total count badge -->
+<div class="stats">
+    <span class="badge"
+          th:text="'Total Users: ' + ${users.size()}">
+        Total Users: 0
+    </span>
+</div>
+
+<!-- Search box (client-side JS filter) -->
+<div class="search-bar">
+    <input type="text" id="searchInput" placeholder="🔍  Search by name, email or phone..." oninput="filterTable()">
+</div>
+
+<!-- Users Table -->
+<div class="table-container">
+    <table id="usersTable">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Loop through all users using Thymeleaf -->
+            <tr th:each="user : ${users}">
+                <td class="td-id" th:text="${user.id}">1</td>
+                <td th:text="${user.name}">John Doe</td>
+                <td class="td-email" th:text="${user.email}">john@example.com</td>
+                <td th:text="${user.phone != null and !user.phone.isEmpty()} ? ${user.phone} : '—'">9999999999</td>
+            </tr>
+
+            <!-- Show this row if no users exist -->
+            <tr th:if="${users.isEmpty()}">
+                <td colspan="4">
+                    <div class="empty-state">
+                        <span class="icon">👥</span>
+                        <p>No users registered yet. <a href="/signup" style="color:#7c6fff;">Be the first!</a></p>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- Simple JS search filter -->
+<script>
+    function filterTable() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const rows = document.querySelectorAll('#usersTable tbody tr');
+
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            row.style.display = text.includes(query) ? '' : 'none';
+        });
+    }
+</script>
+
+</body>
+</html>
